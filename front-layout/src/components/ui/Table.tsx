@@ -16,6 +16,8 @@ interface GenericTableProps<T> {
   columns: ColumnDef<T>[];
   data: T[];
   className?: string;
+  /** `plain` drops the card frame when the table already sits inside a Card. */
+  variant?: 'card' | 'plain';
   tableContainerClassName?: string;
   mobileContainerClassName?: string;
   summary?: string;
@@ -58,6 +60,7 @@ export default function GenericTable<T>({
   columns,
   data,
   className,
+  variant = 'card',
   tableContainerClassName,
   mobileContainerClassName,
   summary,
@@ -104,7 +107,8 @@ export default function GenericTable<T>({
 
   return (
     <div className={clsx(
-      'flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-border/70 bg-surface shadow-[var(--shadow-1)]',
+      'flex flex-col bg-surface',
+      variant === 'card' && 'overflow-hidden rounded-[var(--radius-card)] border border-border/70 shadow-[var(--shadow-1)]',
       className,
     )}>
       {/* Toolbar: búsqueda, filtros, acciones */}

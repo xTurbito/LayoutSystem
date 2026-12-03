@@ -82,7 +82,7 @@ export default function ResponsiveTable<T>({
             )}
 
             {metaColumns.length > 0 && (
-              <div className="grid grid-cols-1 gap-2 rounded-xl bg-surface-container/70 px-3 py-2.5">
+              <div className="grid grid-cols-1 gap-2 rounded-[var(--radius-nested)] bg-surface-container/70 px-3 py-2.5">
                 {metaColumns.map((column) => (
                   <div key={column.id} className="flex items-start justify-between gap-4">
                     <span className="shrink-0 text-[11px] font-extrabold uppercase text-secondary">
