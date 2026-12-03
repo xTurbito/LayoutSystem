@@ -184,7 +184,8 @@
   @media (max-width: 1023.98px) {
     .app-layout__content > div:not(:has(> .h-full)) {
       height: auto !important;
-      min-height: 100%;
+      /* Minus the top bar (TopBar.tsx, 3.5rem net), which precedes the wrapper. */
+      min-height: calc(100% - 3.5rem);
     }
   }
 

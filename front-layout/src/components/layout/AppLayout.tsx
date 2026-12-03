@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
 import { Sidebar } from './Sidebar';
 import { BottomNav } from './BottomNav';
+import { TopBar } from './TopBar';
 
 export function AppLayout() {
   const [collapsed, setCollapsed] = useState(() => window.innerWidth < 1024);
@@ -39,10 +40,10 @@ export function AppLayout() {
       {collapsed && <BottomNav onOpenMenu={toggle} />}
 
       <main id="main-content" className="app-layout__content">
-        {/* h-full: sin esto ninguna pagina puede usar h-full/flex-1 de forma
-            confiable (el padre de arriba, app-layout__content, si tiene altura
-            fija via h-screen, pero esta caja intermedia quedaba en auto) */}
-        <div key={location.pathname} className="h-full animate-page-in">
+        <TopBar />
+        {/* Fixed height (not auto) so pages can use h-full/flex-1; 3.5rem is the
+            net height of the TopBar that precedes this box. */}
+        <div key={location.pathname} className="h-[calc(100%-3.5rem)] animate-page-in">
           <Outlet />
         </div>
       </main>
