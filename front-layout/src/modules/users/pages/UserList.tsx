@@ -12,6 +12,7 @@ import { useUsers } from '../hooks/useUsers';
 import type { UserItem } from '../types';
 import DlgUser from '../components/DlgUser';
 import Button from '../../../components/ui/Button';
+import { Page, PageHeader } from '../../../components/layout/Page';
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 const STATUS_OPTIONS = [{ value: '', label: 'Estado: Todos' }, { value: 'true', label: 'Activo' }, { value: 'false', label: 'Inactivo' }];
@@ -114,50 +115,49 @@ export default function UserList() {
   );
 
   return (
-    <div className="w-full">
+    <Page>
 
       <DlgUser open={showDlg} onClose={() => setShowDlg(false)} user={editUser} />
 
-      <div className="mb-6 flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-text">Usuarios</h1>
-        </div>
+      <PageHeader
+        title="Usuarios"
+        actions={
+          <>
+            <CollapsibleSearchInput
+              value={search}
+              onChange={handleSearch}
+              placeholder="Buscar usuario…"
+              className="sm:w-56"
+            />
+            <FilterPopover activeCount={users.statusFilter !== '' ? 1 : 0}>
+              <SelectField
+                aria-label="Filtrar usuarios por estado"
+                options={STATUS_OPTIONS}
+                value={users.statusFilter}
+                onChange={value => users.onStatusChange(value as '' | 'true' | 'false')}
+                name="statusFilter"
+              />
+              <SelectField
+                aria-label="Usuarios por página"
+                options={PAGE_SIZE_OPTIONS.map(size => ({ value: String(size), label: `${size} por página` }))}
+                value={String(users.pageSize)}
+                onChange={value => users.onPageSizeChange(Number(value))}
+                name="pageSize"
+              />
+            </FilterPopover>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <CollapsibleSearchInput
-            value={search}
-            onChange={handleSearch}
-            placeholder="Buscar usuario..."
-            className="sm:w-56"
-          />
-          <FilterPopover activeCount={users.statusFilter !== '' ? 1 : 0}>
-            <SelectField
-              aria-label="Filtrar usuarios por estado"
-              options={STATUS_OPTIONS}
-              value={users.statusFilter}
-              onChange={value => users.onStatusChange(value as '' | 'true' | 'false')}
-              name="statusFilter"
-            />
-            <SelectField
-              aria-label="Usuarios por página"
-              options={PAGE_SIZE_OPTIONS.map(size => ({ value: String(size), label: `${size} por página` }))}
-              value={String(users.pageSize)}
-              onChange={value => users.onPageSizeChange(Number(value))}
-              name="pageSize"
-            />
-          </FilterPopover>
-
-          {canCreate && (
-            <Button
-              type="button"
-              label="Nuevo"
-              icon={Plus}
-              variant="primary"
-              onClick={openCreate}
-            />
-          )}
-        </div>
-      </div>
+            {canCreate && (
+              <Button
+                type="button"
+                label="Nuevo"
+                icon={Plus}
+                variant="primary"
+                onClick={openCreate}
+              />
+            )}
+          </>
+        }
+      />
 
       <GenericTable<UserItem>
         columns={columns}
@@ -199,6 +199,6 @@ export default function UserList() {
         }
       />
 
-    </div>
+    </Page>
   );
 }

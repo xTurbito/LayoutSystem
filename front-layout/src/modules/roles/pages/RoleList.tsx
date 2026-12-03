@@ -14,6 +14,7 @@ import FilterPopover from '../../../components/ui/FilterPopover';
 import GenericTable from '../../../components/ui/Table';
 import StatusBadge from '../../../components/ui/StatusBadge';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
+import { Page, PageHeader } from '../../../components/layout/Page';
 import ActionsMenu from '../../../components/ui/ActionsMenu';
 
 const STATUS_OPTIONS = [{ value: '', label: 'Estado: Todos' }, { value: 'true', label: 'Activo' }, { value: 'false', label: 'Inactivo' }];
@@ -140,7 +141,7 @@ export default function RoleList() {
   );
 
   return (
-    <div className="w-full">
+    <Page>
       <DlgRole open={dlg.open} onClose={closeDlg} role={dlg.role} />
 
       <ConfirmDialog
@@ -153,39 +154,38 @@ export default function RoleList() {
         isLoading={remove.isPending}
       />
 
-      <div className="mb-6 flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-text">Roles</h1>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <CollapsibleSearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Buscar rol..."
-            className="sm:w-56"
-          />
-          <FilterPopover activeCount={statusFilter !== '' ? 1 : 0}>
-            <SelectField
-              aria-label="Filtrar roles por estado"
-              options={STATUS_OPTIONS}
-              value={statusFilter}
-              onChange={(value) => setStatusFilter(value as '' | 'true' | 'false')}
-              name="statusFilter"
+      <PageHeader
+        title="Roles"
+        actions={
+          <>
+            <CollapsibleSearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Buscar rol…"
+              className="sm:w-56"
             />
-          </FilterPopover>
+            <FilterPopover activeCount={statusFilter !== '' ? 1 : 0}>
+              <SelectField
+                aria-label="Filtrar roles por estado"
+                options={STATUS_OPTIONS}
+                value={statusFilter}
+                onChange={(value) => setStatusFilter(value as '' | 'true' | 'false')}
+                name="statusFilter"
+              />
+            </FilterPopover>
 
-          {canCreate && (
-            <Button
-              type="button"
-              label="Nuevo"
-              icon={Plus}
-              variant="primary"
-              onClick={openCreate}
-            />
-          )}
-        </div>
-      </div>
+            {canCreate && (
+              <Button
+                type="button"
+                label="Nuevo"
+                icon={Plus}
+                variant="primary"
+                onClick={openCreate}
+              />
+            )}
+          </>
+        }
+      />
 
       <GenericTable<RoleItem>
         columns={columns}
@@ -242,6 +242,6 @@ export default function RoleList() {
             : undefined
         }
       />
-    </div>
+    </Page>
   );
 }

@@ -1,4 +1,6 @@
 import { useAuth } from '../../../context/AuthContext';
+import { Page, PageHeader } from '../../../components/layout/Page';
+import { Card, CardHeader } from '../../../components/ui/Card';
 
 function countBits(n: number): number {
   let count = 0;
@@ -32,35 +34,31 @@ export function DashboardPage() {
   ];
 
   return (
-    <div className="flex flex-col gap-6">
-
-      <div>
-        <h2 className="text-xl font-bold text-text">Dashboard</h2>
-        <p className="text-sm text-secondary mt-0.5">
-          Bienvenido, <span className="font-medium text-text">{user?.name}</span>. Aquí tienes un resumen de tu acceso.
-        </p>
-      </div>
+    <Page>
+      <PageHeader
+        title="Dashboard"
+        description={<>Bienvenido, <span className="font-medium text-text">{user?.name}</span>. Aquí tienes un resumen de tu acceso.</>}
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {stats.map((stat) => (
-          <div
+          <Card
             key={stat.label}
-            className="bg-surface border border-border rounded-[var(--radius-card)] p-5 flex flex-col gap-1"
+            as="div"
+            className="p-5 flex flex-col gap-1"
           >
             <span className="text-xs font-medium text-secondary uppercase tracking-wide">{stat.label}</span>
             <span className="text-3xl font-black text-text">{stat.value}</span>
             <span className="text-xs text-secondary">{stat.description}</span>
-          </div>
+          </Card>
         ))}
       </div>
 
       {/* Módulos con acceso */}
       {activeModules.length > 0 && (
-        <div className="bg-surface border border-border rounded-[var(--radius-card)] overflow-hidden">
-          <div className="px-5 py-4 border-b border-border">
-            <h3 className="text-sm font-semibold text-text">Módulos disponibles</h3>
-          </div>
+        <Card className="overflow-hidden">
+          <CardHeader title="Módulos disponibles" />
           <ul className="divide-y divide-border">
             {activeModules.map((mod) => (
               <li key={mod.route} className="flex items-center justify-between px-5 py-3">
@@ -71,9 +69,8 @@ export function DashboardPage() {
               </li>
             ))}
           </ul>
-        </div>
+        </Card>
       )}
-
-    </div>
+    </Page>
   );
 }

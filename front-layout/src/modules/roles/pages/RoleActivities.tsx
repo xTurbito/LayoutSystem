@@ -1,13 +1,13 @@
-import { useParams, useNavigate } from 'react-router-dom';
-import { AlertTriangle, ShieldCheck, ChevronDown, ArrowLeft, Loader2 } from 'lucide-react';
+import { useParams } from 'react-router-dom';
+import { AlertTriangle, ShieldCheck, ChevronDown, Loader2 } from 'lucide-react';
 import clsx from 'clsx';
 import { getIcon } from '../../../components/lib/iconMapper';
 import { useRoleActivities } from '../hooks/useRoleActivities';
 import { useModulePermissions } from '../../../hooks/useModulePermissions';
+import { Page, PageHeader } from '../../../components/layout/Page';
 
 export default function RoleActivities() {
   const { id = '' } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { canEdit } = useModulePermissions('/roles');
 
   const {
@@ -26,25 +26,27 @@ export default function RoleActivities() {
 
   if (isLoading) {
     return (
-      <div className="w-full space-y-4">
-        <div className="bg-surface border border-border rounded-lg p-6 animate-pulse">
+      <Page>
+        <div className="bg-surface border border-border rounded-[var(--radius-card)] p-6 animate-pulse">
           <div className="h-6 bg-border rounded w-1/3 mb-3" />
           <div className="h-4 bg-border rounded w-2/3" />
         </div>
         {[...Array(3)].map((_, i) => (
-          <div key={i} className="bg-surface border border-border rounded-lg p-4 animate-pulse">
+          <div key={i} className="bg-surface border border-border rounded-[var(--radius-card)] p-4 animate-pulse">
             <div className="h-8 bg-border rounded" />
           </div>
         ))}
-      </div>
+      </Page>
     );
   }
 
   if (!role) {
     return (
-      <div className="w-full bg-surface border border-border rounded-lg p-6 text-center">
-        <p className="text-secondary">No se encontró el rol</p>
-      </div>
+      <Page>
+        <div className="bg-surface border border-border rounded-[var(--radius-card)] p-6 text-center">
+          <p className="text-secondary">No se encontró el rol</p>
+        </div>
+      </Page>
     );
   }
 
@@ -52,26 +54,14 @@ export default function RoleActivities() {
   const isSuperAdmin = role.name.toLowerCase() === 'admin';
 
   return (
-    <div className="w-full">
+    <Page>
+      <PageHeader
+        back={{ to: '/roles', label: 'Roles' }}
+        title="Permisos del rol"
+        description="Módulos y acciones que puede usar este rol."
+      />
 
-      <div className="mb-6 flex items-end justify-between gap-3 rounded-[var(--radius-card)] border border-border bg-surface px-5 py-4">
-        <div>
-          <button
-            type="button"
-            onClick={() => navigate('/roles')}
-            className="mb-2 inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] px-2 text-sm font-semibold text-secondary transition-colors hover:bg-primary/8 hover:text-text cursor-pointer"
-          >
-            <ArrowLeft size={14} />
-            Volver a roles
-          </button>
-          <h1 className="mb-1 text-2xl font-bold text-text">Permisos del Rol</h1>
-          <p className="max-w-2xl text-sm leading-6 text-secondary">
-            Gestiona los módulos y actividades permitidas para este rol.
-          </p>
-        </div>
-      </div>
-
-      <div className="bg-surface border border-border rounded-lg p-5 sm:p-6">
+      <div className="bg-surface border border-border rounded-[var(--radius-card)] p-5 sm:p-6">
         <div className="flex items-start justify-between mb-3">
           <div className="flex-1">
             <h2
@@ -108,7 +98,7 @@ export default function RoleActivities() {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 px-1 mt-8 mb-4">
+      <div className="flex items-center justify-between gap-3 px-1">
         <h3 className="text-sm font-semibold text-secondary uppercase">
           Módulos del Sistema
         </h3>
@@ -136,7 +126,7 @@ export default function RoleActivities() {
           const panelId = `role-module-${module.id}`;
 
           return (
-            <div key={module.id} className="bg-surface border border-border rounded-lg overflow-hidden">
+            <div key={module.id} className="bg-surface border border-border rounded-[var(--radius-card)] overflow-hidden">
               <button
                 type="button"
                 onClick={() => toggleModule(module.id)}
@@ -205,7 +195,6 @@ export default function RoleActivities() {
           );
         })}
       </div>
-
-    </div>
+    </Page>
   );
 }

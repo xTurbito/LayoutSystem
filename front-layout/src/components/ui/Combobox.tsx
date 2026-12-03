@@ -23,7 +23,7 @@ export default function Combobox({
   options,
   value,
   onChange,
-  placeholder = 'Seleccionar...',
+  placeholder = 'Seleccionar…',
   error,
   disabled,
   name,

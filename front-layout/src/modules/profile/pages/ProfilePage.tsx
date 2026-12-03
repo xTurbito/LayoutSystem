@@ -6,6 +6,7 @@ import { useProfile } from '../hooks/useProfile';
 import { useProfileMutation } from '../hooks/useProfileMutation';
 import { useAuth } from '../../../context/AuthContext';
 import { PasswordSchema, ProfileInfoSchema } from '../schemas';
+import { Page, PageHeader } from '../../../components/layout/Page';
 import type { ChangePasswordFormValues, ProfileInfoFormValues } from '../schemas';
 
 export default function ProfilePage() {
@@ -42,13 +43,14 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="w-full">
+    <Page width="narrow">
+      <PageHeader title="Mi perfil" description="Actualiza tus datos y tu contraseña." />
       {isError ? (
         <div className="bg-surface border border-border rounded-[var(--radius-card)] p-8 text-center">
           <p className="text-secondary">No se pudo cargar el perfil.</p>
         </div>
       ) : isLoading ? (
-        <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-6">
           {Array.from({ length: 2 }).map((_, i) => (
             <div key={i} className="animate-pulse bg-surface border border-border rounded-[var(--radius-card)] overflow-hidden">
               <div className="p-4 border-b border-border">
@@ -63,12 +65,7 @@ export default function ProfilePage() {
         </div>
       ) : (
         <>
-          <div className="flex flex-col justify-between gap-3 mb-6">
-            <h1 className="text-2xl font-black text-text mb-1">Mis Datos</h1>
-            <p className="text-secondary text-base font-normal">Actualiza tu usuario aquí</p>
-          </div>
-
-          <div className="flex flex-col gap-10">
+          <div className="flex flex-col gap-6">
             <form onSubmit={infoForm.handleSubmit(onUpdateInfo)}>
               <div className="bg-surface border border-border rounded-[var(--radius-card)] overflow-hidden">
                 <div className="p-4 flex items-center justify-between border-b border-border">
@@ -104,6 +101,6 @@ export default function ProfilePage() {
           </div>
         </>
       )}
-    </div>
+    </Page>
   );
 }
