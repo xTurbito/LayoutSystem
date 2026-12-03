@@ -223,6 +223,28 @@
     box-shadow: var(--focus-ring);
   }
 
+  /* Top bar (TopBar.tsx): white and sticky inside main's scroll. Negative margins cancel
+     .app-layout__content's padding so it runs edge to edge; on desktop its bottom line
+     continues the sidebar's logo row. Sticky offsets count from main's padding edge, so a
+     negative top pins it to the real top. */
+  .app-topbar {
+    position: sticky;
+    top: -1rem;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    height: var(--header-height);
+    margin: -1rem -1rem 1rem;
+    padding: 0 1rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+  @media (min-width: 1024px) {
+    .app-topbar { top: -1.5rem; margin: -1.5rem -1.5rem 1.5rem; padding: 0 1.5rem; }
+  }
+
   /* Desktop: sidebar entra al grid */
   @media (min-width: 1024px) {
     .app-layout {

@@ -76,7 +76,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
       {/* Header */}
       <div
-        className="flex items-center justify-between px-3 shrink-0"
+        className="flex items-center justify-between px-3 shrink-0 lg:border-b lg:border-border"
         style={{ height: 'var(--header-height)' }}
       >
         {!collapsed && (

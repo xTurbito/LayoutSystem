@@ -27,7 +27,7 @@ function getInitials(name: string) {
 /** Top of every page. The left slot is free for a global search; the account menu sits on the right. */
 export function TopBar() {
   return (
-    <header className="-mx-4 -mt-4 mb-4 flex h-14 items-center justify-end gap-3 px-4 lg:-mx-6 lg:-mt-6 lg:mb-6 lg:px-6">
+    <header className="app-topbar">
       <AccountMenu />
     </header>
   );
