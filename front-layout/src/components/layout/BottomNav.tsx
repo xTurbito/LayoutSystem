@@ -41,7 +41,7 @@ export function BottomNav({ onOpenMenu }: BottomNavProps) {
           >
             {({ isActive }) => (
               <>
-                <span className={clsx(iconPillClass, isActive && 'bg-primary/12')}>
+                <span className={clsx(iconPillClass, isActive && 'bg-primary-container')}>
                   <Icon size={22} className="shrink-0" />
                 </span>
                 <span className="max-w-full truncate">{mod.name}</span>
@@ -56,7 +56,7 @@ export function BottomNav({ onOpenMenu }: BottomNavProps) {
         aria-current={enMas ? 'page' : undefined}
         className={clsx(itemClass, enMas ? 'font-semibold text-primary' : 'text-secondary')}
       >
-        <span className={clsx(iconPillClass, enMas && 'bg-primary/12')}>
+        <span className={clsx(iconPillClass, enMas && 'bg-primary-container')}>
           <Menu size={22} className="shrink-0" />
         </span>
         <span>Más</span>

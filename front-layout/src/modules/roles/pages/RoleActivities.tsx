@@ -59,7 +59,7 @@ export default function RoleActivities() {
           <button
             type="button"
             onClick={() => navigate('/roles')}
-            className="mb-2 inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-sm font-semibold text-secondary transition-colors hover:bg-primary/8 hover:text-text cursor-pointer"
+            className="mb-2 inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] px-2 text-sm font-semibold text-secondary transition-colors hover:bg-primary/8 hover:text-text cursor-pointer"
           >
             <ArrowLeft size={14} />
             Volver a roles
@@ -122,7 +122,7 @@ export default function RoleActivities() {
           <button
             type="button"
             onClick={allExpanded ? collapseAll : expandAll}
-            className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-secondary transition-colors hover:bg-primary/8 hover:text-text cursor-pointer"
+            className="inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-3 text-sm font-semibold text-secondary transition-colors hover:bg-primary/8 hover:text-text cursor-pointer"
           >
             {allExpanded ? 'Colapsar todos' : 'Expandir todos'}
           </button>

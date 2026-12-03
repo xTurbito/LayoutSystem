@@ -5,43 +5,11 @@
 /* ─────────────────────────────────────────────────────────────────
    SISTEMA VISUAL COMPARTIDO
 
-   Aca no hay colores de marca. Los unicos literales son los 9 bloques de
-   paleta de acento, que son sistema y son iguales en toda la cadena; todo
-   lo demas deriva de los tokens de theme/brand.css.
+   Aca no hay colores de marca: todo deriva de los tokens de theme/brand.css.
 
    Debe quedar byte-identico en AgendaSystem y en cada fork, asi un diff
    alcanza para detectar deriva. Un color nuevo de marca va en brand.css.
    ───────────────────────────────────────────────────────────────── */
-
-/* ── Paleta de acento (Apariencia) ──────────────────────────────
-   "gris" es el default y ya son los valores del @theme de brand.css,
-   por eso no tiene bloque propio. */
-:root[data-palette="negro"]        { --color-primary: #171717; --color-primary-hover: #000000; --color-primary-container: #e5e5e5; --color-on-primary: #ffffff; }
-:root[data-palette="negro"].dark   { --color-primary: #fafafa; --color-primary-hover: #d4d4d4; --color-primary-container: #262626; --color-on-primary: #0a0a0a; }
-
-:root[data-palette="rojo"]         { --color-primary: #dc2626; --color-primary-hover: #b91c1c; --color-primary-container: #fee2e2; --color-on-primary: #ffffff; }
-:root[data-palette="rojo"].dark    { --color-primary: #f87171; --color-primary-hover: #ef4444; --color-primary-container: #450a0a; --color-on-primary: #1a0505; }
-
-:root[data-palette="naranja"]      { --color-primary: #ea580c; --color-primary-hover: #c2410c; --color-primary-container: #ffedd5; --color-on-primary: #ffffff; }
-:root[data-palette="naranja"].dark { --color-primary: #fb923c; --color-primary-hover: #f97316; --color-primary-container: #431407; --color-on-primary: #1a0a03; }
-
-:root[data-palette="verde"]        { --color-primary: #16a34a; --color-primary-hover: #15803d; --color-primary-container: #dcfce7; --color-on-primary: #ffffff; }
-:root[data-palette="verde"].dark   { --color-primary: #4ade80; --color-primary-hover: #22c55e; --color-primary-container: #052e16; --color-on-primary: #04140a; }
-
-:root[data-palette="azul"]         { --color-primary: #2563eb; --color-primary-hover: #1d4ed8; --color-primary-container: #dbeafe; --color-on-primary: #ffffff; }
-:root[data-palette="azul"].dark    { --color-primary: #60a5fa; --color-primary-hover: #3b82f6; --color-primary-container: #172554; --color-on-primary: #0a1229; }
-
-:root[data-palette="indigo"]       { --color-primary: #4f46e5; --color-primary-hover: #4338ca; --color-primary-container: #e0e7ff; --color-on-primary: #ffffff; }
-:root[data-palette="indigo"].dark  { --color-primary: #818cf8; --color-primary-hover: #6366f1; --color-primary-container: #1e1b4b; --color-on-primary: #0e0c22; }
-
-:root[data-palette="morado"]       { --color-primary: #7c3aed; --color-primary-hover: #6d28d9; --color-primary-container: #ede9fe; --color-on-primary: #ffffff; }
-:root[data-palette="morado"].dark  { --color-primary: #a78bfa; --color-primary-hover: #8b5cf6; --color-primary-container: #2e1065; --color-on-primary: #150733; }
-
-:root[data-palette="magenta"]       { --color-primary: #c026d3; --color-primary-hover: #a21caf; --color-primary-container: #fae8ff; --color-on-primary: #ffffff; }
-:root[data-palette="magenta"].dark  { --color-primary: #e879f9; --color-primary-hover: #d946ef; --color-primary-container: #4a044e; --color-on-primary: #1f0221; }
-
-:root[data-palette="rosa"]         { --color-primary: #db2777; --color-primary-hover: #be185d; --color-primary-container: #fce7f3; --color-on-primary: #ffffff; }
-:root[data-palette="rosa"].dark    { --color-primary: #f472b6; --color-primary-hover: #ec4899; --color-primary-container: #500724; --color-on-primary: #22030f; }
 
 /* ── Layout dimensions ──────────────────────────────────────── */
 :root {
@@ -53,18 +21,20 @@
   --motion-standard:         cubic-bezier(0.2, 0, 0, 1);
   --surface-container:       var(--color-surface-container);
   --surface-container-high:  var(--color-surface-high);
-  /* Derivados de los tokens de color, no hardcodeados: los bloques
-     [data-palette] solo overridean --color-primary, asi que un valor fijo
-     dejaria el hover y el anillo de foco con el acento de otra paleta. */
+  /* Derivados de los tokens de color, no hardcodeados, para que sigan al
+     --color-primary de cada fork. */
   --state-primary-hover:     color-mix(in srgb, var(--color-primary) 8%, transparent);
   --state-primary-pressed:   color-mix(in srgb, var(--color-primary) 14%, transparent);
   --state-error-hover:       color-mix(in srgb, var(--color-error) 8%, transparent);
   --state-error-pressed:     color-mix(in srgb, var(--color-error) 14%, transparent);
   --focus-ring:              0 0 0 3px color-mix(in srgb, var(--color-primary) 24%, transparent);
   --focus-ring-error:        0 0 0 3px color-mix(in srgb, var(--color-error) 22%, transparent);
-  --radius-control:          0.75rem;
+  /* Shape says the role: controls and cards are softly rounded; full pills are
+     only for status chips, badges, avatars and indicators. */
+  --radius-control:          0.625rem;
+  --radius-nested:           0.375rem;
   --radius-sheet:            1.25rem;
-  --radius-card:             1.5rem;
+  --radius-card:             1rem;
   --scrim:                   color-mix(in srgb, var(--color-navy-deep) 44%, transparent);
   /* Dos capas por sombra: un contacto corto y duro mas una difusion larga y
      suave, que es como cae una sombra real. Una sola capa se ve plana.
@@ -80,7 +50,7 @@
     0 8px 16px color-mix(in srgb, var(--color-navy-deep) 8%, transparent),
     0 24px 56px color-mix(in srgb, var(--color-navy-deep) 14%, transparent);
   /* Halo de la marca en el login. Deriva del primary: hardcodeado quedaba un
-     azul huerfano que no existia en ninguna paleta. */
+     azul huerfano que no existe en la marca. */
   --shadow-logo:
     0 0 0 8px color-mix(in srgb, var(--color-primary) 16%, transparent),
     0 18px 38px color-mix(in srgb, var(--color-primary) 24%, transparent);
@@ -89,7 +59,7 @@
 .dark {
   color-scheme: dark;
   /* Deriva del primary, no del accent: en dark el anillo quedaba dorado fijo
-     y no acompanaba a la paleta elegida. Sube a 55% porque el primary de dark
+     y no acompanaba al color de la marca. Sube a 55% porque el primary de dark
      ya es claro y al 24% no se distinguia del fondo. */
   --focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-primary) 55%, transparent);
 }
@@ -219,7 +189,7 @@
   }
 
   .material-surface {
-    @apply border border-border bg-surface rounded-xl;
+    @apply border border-border bg-surface rounded-[var(--radius-card)];
     box-shadow: var(--shadow-1);
   }
 
@@ -240,7 +210,7 @@
   }
 
   .material-control {
-    @apply min-h-10 rounded-xl border border-border bg-surface text-text shadow-[var(--shadow-1)] outline-none;
+    @apply min-h-10 rounded-[var(--radius-control)] border border-border bg-surface text-text shadow-[var(--shadow-1)] outline-none;
   }
 
   input[type="date"].material-control {

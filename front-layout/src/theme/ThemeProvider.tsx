@@ -8,12 +8,10 @@ import {
   writeThemePreference,
   type ThemePreference,
 } from './theme';
-import { readPalette, writePalette, type PaletteId } from './palette';
 import { ThemeContext } from './useTheme';
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreference] = useState(readThemePreference);
-  const [palette, setPaletteState] = useState(readPalette);
   const [systemDark, setSystemDark] = useState(() =>
     getSystemPrefersDark(typeof window.matchMedia === 'function' ? window.matchMedia.bind(window) : undefined),
   );
@@ -34,10 +32,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       ?.setAttribute('content', getThemeColor(resolvedTheme));
   }, [resolvedTheme]);
 
-  useLayoutEffect(() => {
-    document.documentElement.dataset.palette = palette;
-  }, [palette]);
-
   useEffect(() => {
     const syncPreference = (event: StorageEvent) => {
       const nextPreference = resolveThemeStorageChange(event.key);
@@ -53,17 +47,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setPreference(nextPreference);
   };
 
-  // A diferencia de AgendaSystem, este acento solo persiste en localStorage
-  // (por dispositivo): LayoutSystem es genérico y no asume un endpoint de
-  // preferencias de cuenta en el backend. Si un fork lo necesita, puede sumar
-  // esa llamada aquí igual que hizo AgendaSystem con authApi.updatePreferences.
-  const updatePalette = (nextPalette: PaletteId) => {
-    writePalette(nextPalette);
-    setPaletteState(nextPalette);
-  };
-
   return (
-    <ThemeContext value={{ preference, resolvedTheme, setPreference: updatePreference, palette, setPalette: updatePalette }}>
+    <ThemeContext value={{ preference, resolvedTheme, setPreference: updatePreference }}>
       {children}
     </ThemeContext>
   );

@@ -105,7 +105,7 @@ export default function DateField({
             aria-describedby={describedBy}
             onClick={() => setOpen((current) => !current)}
             onBlur={onBlur}
-            className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border bg-surface px-3 py-2.5 text-left text-sm shadow-[var(--shadow-1)] material-state hover:bg-primary/8 active:bg-primary/12 focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60 ${borderClasses}`}
+            className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-control)] border bg-surface px-3 py-2.5 text-left text-sm shadow-[var(--shadow-1)] material-state hover:bg-primary/8 active:bg-primary/12 focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60 ${borderClasses}`}
           >
             <span className={value ? 'text-text' : 'text-secondary'}>{displayValue}</span>
             <CalendarDays className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />

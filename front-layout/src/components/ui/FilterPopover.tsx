@@ -70,7 +70,7 @@ export default function FilterPopover({
           setPosition((p) => ({ ...p, ready: false }));
           setOpen((v) => !v);
         }}
-        className="inline-flex min-h-10 cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm font-bold text-text shadow-[var(--shadow-1)] material-state material-focus hover:bg-primary/8 hover:shadow-[var(--shadow-2)] active:bg-primary/12"
+        className="inline-flex min-h-10 cursor-pointer select-none items-center justify-center gap-2 rounded-[var(--radius-control)] border border-border bg-surface px-4 py-2 text-sm font-bold text-text shadow-[var(--shadow-1)] material-state material-focus hover:bg-primary/8 hover:shadow-[var(--shadow-2)] active:bg-primary/12"
       >
         <SlidersHorizontal size={16} className="shrink-0" />
         <span>{label}</span>

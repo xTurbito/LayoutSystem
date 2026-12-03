@@ -20,7 +20,6 @@ import { useAuth } from '../../context/AuthContext';
 import { getIcon } from '../lib/iconMapper';
 import { preloadRoute } from '../../router/preload';
 import { useTheme } from '../../theme/useTheme';
-import { PALETTES, type PaletteId } from '../../theme/palette';
 import { getNextThemePreference, type ThemePreference } from '../../theme/theme';
 import ModalShell from '../ui/ModalShell';
 import Button from '../ui/Button';
@@ -56,7 +55,7 @@ function getInitials(name: string) {
 
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const { user, logout } = useAuth();
-  const { preference, setPreference, palette, setPalette } = useTheme();
+  const { preference, setPreference } = useTheme();
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
@@ -88,7 +87,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   // encogerse. Lo unico que anima ahora es el label (ver navLabelClass).
   const linkClass = (isActive: boolean) =>
     clsx(
-      'material-state flex min-h-10 cursor-pointer items-center gap-2.5 overflow-hidden rounded-full text-sm no-underline whitespace-nowrap mx-2 px-3 py-2',
+      'material-state flex min-h-10 cursor-pointer items-center gap-2.5 overflow-hidden rounded-[var(--radius-control)] text-sm no-underline whitespace-nowrap mx-2 px-3 py-2',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
       isActive
         ? 'bg-primary-container text-primary font-black shadow-[var(--shadow-1)]'
@@ -96,7 +95,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
     );
 
   const settingsRowClass = clsx(
-    'material-state flex min-h-10 w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-full text-sm no-underline whitespace-nowrap text-left mx-2 px-3 py-2',
+    'material-state flex min-h-10 w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-[var(--radius-control)] text-sm no-underline whitespace-nowrap text-left mx-2 px-3 py-2',
     'text-secondary hover:bg-primary/8 hover:text-primary',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
   );
@@ -250,25 +249,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
             </button>
 
             {appearanceOpen && (
-              <div className="mx-2 flex flex-col gap-2 rounded-lg border border-border bg-surface-container/50 p-2">
-                <div className="flex flex-wrap gap-1.5 px-1">
-                  {Object.entries(PALETTES).map(([id, def]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setPalette(id as PaletteId)}
-                      aria-label={`Color ${def.label}`}
-                      aria-pressed={palette === id}
-                      title={def.label}
-                      className={clsx(
-                        'h-6 w-6 shrink-0 cursor-pointer rounded-full material-focus',
-                        palette === id && 'ring-2 ring-primary ring-offset-2 ring-offset-surface',
-                      )}
-                      style={{ backgroundColor: def.swatch }}
-                    />
-                  ))}
-                </div>
-
+              <div className="mx-2 flex flex-col gap-2 rounded-[var(--radius-control)] border border-border bg-surface-container/50 p-2">
                 <button
                   type="button"
                   aria-label={themeDescription}

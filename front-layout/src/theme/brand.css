@@ -48,19 +48,11 @@
 
 /* Dark mode: solo los colores que cambian de valor.
 
-   Los primeros planos semanticos si estaban overrideados: sin esto, primary,
-   accent, success y warning se quedaban en su valor de light sobre un
-   --color-bg de #0d1117 y no llegaban a AA (primary #1e293b daba ~1.4:1, y
-   eso solo con la paleta default -- cada paleta con nombre trae su propia
-   variante .dark). Contraste verificado (formula WCAG) contra #0d1117:
+   Sin esto, primary, accent, success y warning se quedaban en su valor de
+   light sobre un --color-bg de #0d1117 y no llegaban a AA (primary #1e293b
+   daba ~1.4:1). Contraste verificado (formula WCAG) contra #0d1117:
    primary 12.75:1, hover 7.38:1, accent 7.44:1, success 10.86:1,
-   warning 11.34:1; on-primary contra ambos tonos de primary >= 6.96:1.
-
-   accent y success no son valores nuevos: son los mismos que ya usan
-   :root[data-palette="azul"].dark y "verde".dark -- el accent de light de
-   este proyecto (#2563eb) ya coincide con el primary de la paleta azul, asi
-   que el dark solo completa esa misma decision. warning usa un ambar propio
-   porque no hay paleta con esa tonalidad para reusar. */
+   warning 11.34:1; on-primary contra ambos tonos de primary >= 6.96:1. */
 .dark {
   --color-bg:                #0d1117;
   --color-surface:           #161b22;

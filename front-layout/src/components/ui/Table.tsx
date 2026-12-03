@@ -166,7 +166,7 @@ export default function GenericTable<T>({
                     {header.column.getCanSort() ? (
                       <button
                         type="button"
-                        className="-mx-2 inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-full px-2 text-left font-bold uppercase tracking-wide material-state hover:bg-primary/8 hover:text-text active:bg-primary/12 material-focus"
+                        className="-mx-2 inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-[var(--radius-control)] px-2 text-left font-bold uppercase tracking-wide material-state hover:bg-primary/8 hover:text-text active:bg-primary/12 material-focus"
                         onClick={header.column.getToggleSortingHandler()}
                       >
                         <span>{flexRender(header.column.columnDef.header, header.getContext())}</span>
@@ -234,9 +234,9 @@ export default function GenericTable<T>({
             <div className="divide-y divide-border">
               {Array.from({ length: Math.min(skeletonRows, 4) }).map((_, index) => (
                 <div key={index} className="p-3.5">
-                  <div className="skeleton-box h-4 w-2/3 rounded-full" />
-                  <div className="skeleton-box mt-2 h-3 w-1/2 rounded-full" />
-                  <div className="skeleton-box mt-4 h-20 rounded-xl" />
+                  <div className="skeleton-box h-4 w-2/3 rounded" />
+                  <div className="skeleton-box mt-2 h-3 w-1/2 rounded" />
+                  <div className="skeleton-box mt-4 h-20 rounded-[var(--radius-control)]" />
                 </div>
               ))}
             </div>
@@ -268,7 +268,7 @@ export default function GenericTable<T>({
                   </div>
 
                   {mobileFields && mobileFields.length > 0 && (
-                    <div className="mt-3 grid grid-cols-1 gap-2 rounded-lg bg-surface-container/70 px-3 py-2">
+                    <div className="mt-3 grid grid-cols-1 gap-2 rounded-[var(--radius-nested)] bg-surface-container/70 px-3 py-2">
                       {mobileFields.map((field, index) => (
                         <div key={index} className="flex min-h-8 items-center justify-between gap-4">
                           <span className="shrink-0 text-[10px] font-extrabold uppercase text-secondary">

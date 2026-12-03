@@ -1,13 +1,10 @@
 import { createContext, use } from 'react';
 import type { ResolvedTheme, ThemePreference } from './theme';
-import type { PaletteId } from './palette';
 
 export interface ThemeContextValue {
   preference: ThemePreference;
   resolvedTheme: ResolvedTheme;
   setPreference: (preference: ThemePreference) => void;
-  palette: PaletteId;
-  setPalette: (palette: PaletteId) => void;
 }
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null);

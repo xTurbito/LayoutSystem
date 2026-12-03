@@ -34,7 +34,7 @@ export default function CollapsibleSearchInput({ value, onChange, placeholder = 
 
   return (
     <div
-      className={`box-content flex items-center overflow-hidden rounded-full border border-border bg-surface shadow-[var(--shadow-1)] transition-[width] duration-300 ease-out ${
+      className={`box-content flex items-center overflow-hidden rounded-[var(--radius-control)] border border-border bg-surface shadow-[var(--shadow-1)] transition-[width] duration-300 ease-out ${
         expanded ? `w-full focus-within:border-primary/40 ${className ?? 'sm:w-56'}` : 'w-10'
       }`}
     >
@@ -45,7 +45,7 @@ export default function CollapsibleSearchInput({ value, onChange, placeholder = 
         tabIndex={expanded ? -1 : 0}
         aria-hidden={expanded}
         aria-label="Buscar"
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-secondary material-focus ${!expanded ? 'cursor-pointer' : ''}`}
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-secondary material-focus ${!expanded ? 'cursor-pointer' : ''}`}
       >
         <Search size={16} />
       </button>
