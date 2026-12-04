@@ -29,6 +29,11 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IRolesService, RolesService>();
 
+        // Módulo Agente: el timeout lo pone cada llamada (config vs chat), no el HttpClient.
+        services.Configure<AgentOptions>(configuration.GetSection(AgentOptions.SectionName));
+        services.AddHttpClient<IAgentConfigClient, AgentConfigClient>(client =>
+            client.Timeout = System.Threading.Timeout.InfiniteTimeSpan);
+
         return services;
     }
 }

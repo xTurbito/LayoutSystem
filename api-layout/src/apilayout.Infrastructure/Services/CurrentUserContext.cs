@@ -20,6 +20,10 @@ public class CurrentUserContext(IHttpContextAccessor httpContextAccessor) : ICur
         }
     }
 
+    public string? Name =>
+        httpContextAccessor.HttpContext?.User.FindFirstValue("name")
+        ?? httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.Name);
+
     public string? IpAddress =>
         httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
 }

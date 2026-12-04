@@ -54,6 +54,7 @@ public static class DbSeeder
         {
             new Module { Name = "Usuarios", Description = "Gestión de usuarios", Icon = "users", Route = "/usuarios", Order = 1 },
             new Module { Name = "Roles", Description = "Gestión de roles", Icon = "shield", Route = "/roles", Order = 2 },
+            new Module { Name = "Agente", Description = "Configuración del agente de IA", Icon = "bot", Route = "/agente", Order = 3 },
         };
 
         foreach (var module in modules)
@@ -101,6 +102,7 @@ public static class DbSeeder
     //   ModuleAction.Edit    = 4   → puede editar registros
     //   ModuleAction.Delete  = 8   → puede eliminar registros
     //   ModuleAction.Export  = 16  → puede exportar datos
+    //   ModuleAction.Publish = 32  → puede publicar y revertir (módulo Agente)
     //
     // Para asignar un nuevo módulo a un rol existente, copia el bloque exists + Add.
     // Ejemplo — darle al rol "User" acceso de solo lectura al módulo "Reportes":
@@ -123,14 +125,18 @@ public static class DbSeeder
         var adminRole = await context.Roles.FirstAsync(r => r.Name == "Admin");
         var usersModule = await context.Modules.FirstAsync(m => m.Name == "Usuarios");
         var rolesModule = await context.Modules.FirstAsync(m => m.Name == "Roles");
+        var agenteModule = await context.Modules.FirstAsync(m => m.Name == "Agente");
 
+        const ModuleAction crud = ModuleAction.View | ModuleAction.Create | ModuleAction.Edit | ModuleAction.Delete;
         var assignments = new[]
         {
-            (RoleId: adminRole.Id, ModuleId: usersModule.Id),
-            (RoleId: adminRole.Id, ModuleId: rolesModule.Id),
+            (RoleId: adminRole.Id, ModuleId: usersModule.Id, Actions: crud),
+            (RoleId: adminRole.Id, ModuleId: rolesModule.Id, Actions: crud),
+            (RoleId: adminRole.Id, ModuleId: agenteModule.Id,
+                Actions: ModuleAction.View | ModuleAction.Edit | ModuleAction.Publish),
         };
 
-        foreach (var (roleId, moduleId) in assignments)
+        foreach (var (roleId, moduleId, actions) in assignments)
         {
             var exists = await context.Set<RoleModule>()
                 .AnyAsync(rm => rm.RoleId == roleId && rm.ModuleId == moduleId);
@@ -141,7 +147,7 @@ public static class DbSeeder
                 {
                     RoleId = roleId,
                     ModuleId = moduleId,
-                    Actions = ModuleAction.View | ModuleAction.Create | ModuleAction.Edit | ModuleAction.Delete
+                    Actions = actions
                 });
             }
         }

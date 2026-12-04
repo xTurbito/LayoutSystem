@@ -10,8 +10,8 @@ public class UpdateRolePermissionValidator : AbstractValidator<UpdateRolePermiss
         RuleFor(x => x.ModuleId)
             .NotEmpty().WithMessage("El módulo es requerido.");
 
-        // 0..31 = suma de todos los flags (View|Create|Edit|Delete|Export)
+        // 0..63 = suma de todos los flags (View|Create|Edit|Delete|Export|Publish)
         RuleFor(x => x.Actions)
-            .InclusiveBetween(0, 31).WithMessage("El valor de permisos no es válido.");
+            .InclusiveBetween(0, 63).WithMessage("El valor de permisos no es válido.");
     }
 }
