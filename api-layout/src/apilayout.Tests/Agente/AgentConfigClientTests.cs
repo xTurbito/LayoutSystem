@@ -21,13 +21,14 @@ public class AgentConfigClientTests
         ChatTimeoutSeconds = 5,
     };
 
-    private static (AgentConfigClient Client, FakeAuditLog Audit) Build(HttpMessageHandler handler, AgentOptions? options = null)
+    private static (AgentConfigClient Client, FakeAuditLog Audit) Build(
+        HttpMessageHandler handler, AgentOptions? options = null, FakeCurrentUser? user = null, FakeAuditLog? audit = null)
     {
-        var audit = new FakeAuditLog();
+        audit ??= new FakeAuditLog();
         var client = new AgentConfigClient(
             new HttpClient(handler),
             Options.Create(options ?? Configured),
-            new FakeCurrentUser(),
+            user ?? new FakeCurrentUser(),
             audit,
             NullLogger<AgentConfigClient>.Instance);
         return (client, audit);
@@ -221,6 +222,73 @@ public class AgentConfigClientTests
 
         Assert.Equal(422, r.StatusCode);
         Assert.Empty(handler.Requests);
+    }
+
+    [Theory]
+    [InlineData("../x")]
+    [InlineData("a b")]
+    [InlineData("")]
+    public async Task Chat_with_unsafe_session_ids_never_reaches_the_agent(string sessionId)
+    {
+        var handler = FakeAgentHandler.Returning(HttpStatusCode.OK, "{}");
+        var (client, _) = Build(handler);
+
+        var r = await client.ChatAsync(new ChatPruebaRequest(sessionId, "Hola", null));
+
+        Assert.Equal(422, r.StatusCode);
+        Assert.Empty(handler.Requests);
+    }
+
+    [Fact]
+    public async Task Author_name_cannot_inject_headers()
+    {
+        var handler = FakeAgentHandler.Returning(HttpStatusCode.OK, "{}");
+        var (client, _) = Build(handler, user: new FakeCurrentUser { Name = "A\r\nX-Evil: 1" });
+
+        await client.GetBorradorAsync();
+
+        var sent = Assert.Single(handler.Requests);
+        Assert.Equal("A%0D%0AX-Evil%3A%201", sent.Headers["X-Panel-User-Name"]);
+        Assert.False(sent.Headers.ContainsKey("X-Evil"));
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Unauthorized)]
+    [InlineData(HttpStatusCode.Forbidden)]
+    public async Task A_rejected_agent_key_is_not_reported_as_an_expired_panel_session(HttpStatusCode status)
+    {
+        // A 401 from the proxy would make the front refresh/log out the user; the problem is the agent key.
+        var handler = FakeAgentHandler.Returning(status, """{"codigo":"NO_AUTORIZADO","mensaje":"x"}""");
+        var (client, _) = Build(handler);
+
+        var r = await client.GetSeccionesAsync();
+
+        Assert.Equal(502, r.StatusCode);
+        Assert.Equal("AGENTE_NO_AUTORIZADO", Codigo(r));
+    }
+
+    [Fact]
+    public async Task An_audit_failure_does_not_hide_a_successful_publish()
+    {
+        var handler = FakeAgentHandler.Returning(HttpStatusCode.OK, """{"numero":2}""");
+        var (client, _) = Build(handler, audit: new FakeAuditLog { Fail = true });
+
+        var r = await client.PublicarAsync("agente", Json("""{"revision":1}"""));
+
+        Assert.Equal(200, r.StatusCode);
+        Assert.Equal("""{"numero":2}""", r.Body);
+    }
+
+    [Fact]
+    public async Task A_read_cancelled_by_the_caller_is_not_retried()
+    {
+        var handler = new HangingHandler();
+        var (client, _) = Build(handler);
+        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => client.GetBorradorAsync(cts.Token));
+
+        Assert.Equal(1, handler.Calls);
     }
 
     [Fact]

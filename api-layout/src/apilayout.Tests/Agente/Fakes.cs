@@ -49,9 +49,12 @@ public sealed class FakeCurrentUser : ICurrentUserContext
 public sealed class FakeAuditLog : IAuditLogService
 {
     public List<AuditLogEntry> Entries { get; } = [];
+    public bool Fail { get; init; }
 
     public Task LogAsync(AuditLogEntry entry, CancellationToken ct = default)
     {
+        if (Fail)
+            throw new InvalidOperationException("audit store down");
         Entries.Add(entry);
         return Task.CompletedTask;
     }

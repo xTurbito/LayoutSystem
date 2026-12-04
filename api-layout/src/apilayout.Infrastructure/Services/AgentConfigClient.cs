@@ -175,7 +175,16 @@ public sealed partial class AgentConfigClient(
             using var request = CrearRequest(method, ruta, cuerpo);
             using var response = await http.SendAsync(request, limite.Token);
             var contenido = await response.Content.ReadAsStringAsync(limite.Token);
-            return (new AgentResponse((int)response.StatusCode, contenido), true);
+            var status = (int)response.StatusCode;
+            if (status is 401 or 403)
+            {
+                // Es la clave del agente, no la sesión del panel: un 401 aquí haría que el front
+                // refresque o cierre la sesión del usuario.
+                logger.LogError("El agente rechazó la clave del panel ({Status}): revisa Agent:ApiKey", status);
+                return (Rechazo(502, "AGENTE_NO_AUTORIZADO",
+                    "El agente rechazó la clave del panel. Avisa al administrador."), true);
+            }
+            return (new AgentResponse(status, contenido), true);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
@@ -219,14 +228,23 @@ public sealed partial class AgentConfigClient(
             ? n.GetString()
             : null;
 
-        await auditLog.LogAsync(new AuditLogEntry(
-            accion,
-            currentUser.Email ?? "unknown",
-            currentUser.UserId,
-            EntityName: entidad,
-            EntityId: entidadId,
-            Details: JsonSerializer.Serialize(new { accion = detalle, nota }),
-            IpAddress: currentUser.IpAddress), ct);
+        // El cambio ya ocurrió en el agente: la auditoría no debe convertirlo en un 500 ni perderse si el
+        // cliente se desconecta. Por eso va sin el token del request y sus errores solo se registran.
+        try
+        {
+            await auditLog.LogAsync(new AuditLogEntry(
+                accion,
+                currentUser.Email ?? "unknown",
+                currentUser.UserId,
+                EntityName: entidad,
+                EntityId: entidadId,
+                Details: JsonSerializer.Serialize(new { accion = detalle, nota }),
+                IpAddress: currentUser.IpAddress), CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo auditar {Accion} de {Entidad} {Id}", detalle, entidad, entidadId);
+        }
     }
 
     private static string Contenido(JsonElement body) => body.GetRawText();

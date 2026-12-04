@@ -15,7 +15,8 @@ config del agente. Rama `feat/modulo-agente`. Agente de prueba: Jisa en `http://
   UTF-8). Respeta la tabla de reintentos del contrato: `GET` se puede reintentar; `PUT` borrador, publicar,
   revertir y chat nunca se reintentan.
 - S4. Los errores del agente (`{"codigo", "mensaje"}` con su HTTP) llegan al front tal cual. Si el agente
-  no responde, el proxy responde con su propio codigo estable (no un 500 crudo).
+  no responde, el proxy responde con su propio codigo estable (no un 500 crudo). Excepcion: un 401/403 del
+  agente (clave mal puesta) sale como 502 `AGENTE_NO_AUTORIZADO`, para que el front no lo tome como sesion vencida.
 - S5. Permisos: `Agente.View` (leer secciones, borrador, versiones, vista previa), `Agente.Edit` (guardar,
   descartar, rebase, chat de prueba), `Agente.Publicar` (publicar y revertir).
 - S6. Auditoria fuerte en el panel (`IAuditLogService` + `ICurrentUserContext`) de guardar, descartar,
@@ -27,7 +28,7 @@ config del agente. Rama `feat/modulo-agente`. Agente de prueba: Jisa en `http://
 
 | ID | S# | Ruta | Estado | Commit |
 |----|----|------|--------|--------|
-| T1 | S2-S6 | inline | hecho | (este commit) |
+| T1 | S2-S6 | inline | hecho | 7dbfa9e, fix del verificador (siguiente commit) |
 | T2 | S7 | inline | pendiente | |
 
 Risk: item 2 (permiso nuevo y llave del agente), item 3 (consume el contrato del agente).
@@ -44,3 +45,8 @@ Risk: item 2 (permiso nuevo y llave del agente), item 3 (consume el contrato del
   200, sin token 401, seccion invalida 422 `PETICION_INVALIDA` sin llamar, monto 422 `CONTENIDO_INVALIDO`, chat
   "soy Jisa" con revisiones, reiniciar ok, guardar+descartar auditados (el 422 no). Clave en user-secrets
   `Agent:ApiKey`. Siguiente: T2 (UI) y verificador independiente de T1 (Risk item 2).
+- L3 Verificador independiente de T1: S2-S6 PASS, sin bloqueantes, 21/21. Se atienden 2 hallazgos: 401/403 del
+  agente -> 502 `AGENTE_NO_AUTORIZADO` (S4 ajustado) y la auditoria ya no convierte un exito en 500 ni se cancela
+  con el request. Sus probes quedan como regresion (session ids inseguros, CRLF en el nombre, GET cancelado no se
+  reintenta). RED 3 -> GREEN 29/29. No atendidos (informativos): largo de `nota` sin tope propio (el cuerpo ya
+  topa en 64 KB) y el numero de version no queda en la auditoria de publicar.
