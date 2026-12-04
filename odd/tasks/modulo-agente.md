@@ -28,8 +28,8 @@ config del agente. Rama `feat/modulo-agente`. Agente de prueba: Jisa en `http://
 
 | ID | S# | Ruta | Estado | Commit |
 |----|----|------|--------|--------|
-| T1 | S2-S6 | inline | hecho | 7dbfa9e, fix del verificador (siguiente commit) |
-| T2 | S7 | inline | pendiente | |
+| T1 | S2-S6 | inline | hecho | 7dbfa9e, 4a777ec, 2692fea |
+| T2 | S7 | inline | hecho | (este commit) |
 
 Risk: item 2 (permiso nuevo y llave del agente), item 3 (consume el contrato del agente).
 
@@ -50,3 +50,11 @@ Risk: item 2 (permiso nuevo y llave del agente), item 3 (consume el contrato del
   con el request. Sus probes quedan como regresion (session ids inseguros, CRLF en el nombre, GET cancelado no se
   reintenta). RED 3 -> GREEN 29/29. No atendidos (informativos): largo de `nota` sin tope propio (el cuerpo ya
   topa en 64 KB) y el numero de version no queda en la auditoria de publicar.
+- L4 T2: front `modules/agente` (pestaña por seccion + Historial, editor generico desde json_schema, vista previa
+  con etiqueta version/revisiones, chat de prueba, publicar con nota, revertir, descartar, rebase). Permiso
+  `Publish` en types, `useModulePermissions` y el editor de roles; icono `bot`; ruta `/agente`. Se agrega vitest
+  (devDependency, misma version que AgendaBicimoto) para la logica pura. RED (modulos inexistentes) -> GREEN 10/10.
+  `tsc -b` y `npm run build` ok; lint del modulo limpio (4 errores previos en router/index.tsx). Playwright contra
+  Jisa: vista previa, chat "Soy Jisa" v1, historial, movil 390px, validacion en vivo, guardar -> vista previa
+  `v1 + borrador agente r3` -> descartar; 0 errores de consola. No se publico nada.
+  Pendiente fuera de T2: titulos de campo legibles del lado de Jisa (`Field(title=...)`; hoy "Nombre Asistente").
