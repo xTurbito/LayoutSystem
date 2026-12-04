@@ -171,7 +171,8 @@
        indicator, para que no tape el final de formularios y listas. */
     @apply h-screen overflow-y-auto p-4 pb-[calc(env(safe-area-inset-bottom)+4.5rem)] lg:p-6;
     background: transparent;
-    scroll-padding: 1rem;
+    /* The sticky top bar covers the top: keep focused fields and anchors below it. */
+    scroll-padding: calc(var(--header-height) + 1rem) 1rem 1rem;
     /* Aísla el reflow interno (calendario/tablas) durante la animación del sidebar
        → el recálculo no se propaga a toda la página = animación fluida sin lag. */
     contain: layout;
@@ -185,7 +186,7 @@
     .app-layout__content > div:not(:has(> .h-full)) {
       height: auto !important;
       /* Minus the top bar (TopBar.tsx, 3.5rem net), which precedes the wrapper. */
-      min-height: calc(100% - 3.5rem);
+      min-height: calc(100% - var(--header-height));
     }
   }
 

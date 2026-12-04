@@ -69,7 +69,7 @@ export function DetailLayout({ children, aside }: DetailLayoutProps) {
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <div className="flex min-w-0 flex-col gap-5">{children}</div>
-      <div className="min-w-0 lg:sticky lg:top-4">{aside}</div>
+      <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-height)+1rem)]">{aside}</div>
     </div>
   );
 }

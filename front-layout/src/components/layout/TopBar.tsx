@@ -68,7 +68,14 @@ function AccountMenu() {
     'material-focus flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-[var(--radius-control)] px-3 py-2 text-left text-sm text-text transition-colors hover:bg-surface-container';
 
   return (
-    <div ref={ref} className="relative">
+    <div
+      ref={ref}
+      className="relative"
+      onBlur={(e) => {
+        // Tabbing out of the open panel closes it instead of leaving it over the page.
+        if (open && !ref.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
       <button
         ref={triggerRef}
         type="button"
@@ -127,7 +134,7 @@ function AccountMenu() {
         open={confirmLogout}
         onClose={() => setConfirmLogout(false)}
         title="Cerrar sesión"
-        description="¿Estás seguro que querés cerrar tu sesión?"
+        description="¿Seguro que quieres cerrar tu sesión?"
         icon={<LogOut className="h-5 w-5 text-error" />}
       >
         <div className="flex justify-end gap-2 pt-1">

@@ -43,7 +43,7 @@ export function AppLayout() {
         <TopBar />
         {/* Fixed height (not auto) so pages can use h-full/flex-1; 3.5rem is the
             net height of the TopBar that precedes this box. */}
-        <div key={location.pathname} className="h-[calc(100%-3.5rem)] animate-page-in">
+        <div key={location.pathname} className="h-[calc(100%-var(--header-height))] animate-page-in">
           <Outlet />
         </div>
       </main>
