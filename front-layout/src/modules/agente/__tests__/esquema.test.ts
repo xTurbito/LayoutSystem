@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { camposDe, erroresDe, hayCambios, type JsonSchema } from '../esquema';
+import { camposDe, cuerpoDe, erroresDe, hayCambios, type JsonSchema } from '../esquema';
 
 // Lo que hoy manda Jisa en GET /secciones (Pydantic model_json_schema()).
 const AGENTE: JsonSchema = {
@@ -12,6 +12,25 @@ const AGENTE: JsonSchema = {
     instrucciones: { title: 'Instrucciones', type: 'string', minLength: 1, maxLength: 4000 },
   },
   required: ['esquema', 'nombre_asistente', 'instrucciones'],
+};
+
+// Esquema 2 del agente: ejemplos es una lista con minimo solo al publicar.
+const AGENTE_2: JsonSchema = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    esquema: { type: 'integer' },
+    nombre_asistente: { title: 'Nombre del asistente', type: 'string', minLength: 1, maxLength: 60 },
+    quienes_somos: { title: 'Quiénes somos', type: 'string', maxLength: 300, default: '' },
+    ejemplos: {
+      title: 'Ejemplos de respuesta',
+      type: 'array',
+      items: { type: 'string', minLength: 1, maxLength: 600 },
+      maxItems: 5,
+      'x-minimo-al-publicar': 3,
+    },
+  },
+  required: ['esquema', 'nombre_asistente'],
 };
 
 describe('camposDe', () => {
@@ -44,13 +63,41 @@ describe('camposDe', () => {
     ]);
   });
 
-  it('falls back to raw JSON for lists and nested objects', () => {
-    const campos = camposDe({
-      type: 'object',
-      properties: { faq: { type: 'array', items: { type: 'object' } } },
-    });
+  it('maps an array property to a list field with its limits', () => {
+    const campo = camposDe(AGENTE_2).find((c) => c.nombre === 'ejemplos');
 
-    expect(campos[0]).toMatchObject({ nombre: 'faq', tipo: 'json', titulo: 'faq' });
+    expect(campo).toMatchObject({ tipo: 'lista', maximoItems: 5, maxLengthItem: 600, minimoAlPublicar: 3 });
+  });
+
+  it('keeps raw JSON for other unknown types', () => {
+    const campos = camposDe({ type: 'object', properties: { extra: { type: 'object' } } });
+
+    expect(campos[0]).toMatchObject({ nombre: 'extra', tipo: 'json' });
+  });
+});
+
+describe('cuerpoDe', () => {
+  const campos = camposDe(AGENTE_2);
+
+  it('drops keys outside the schema, forces the current esquema, trims lists and keeps other fields', () => {
+    const cuerpo = cuerpoDe(
+      campos,
+      {
+        esquema: 1,
+        instrucciones: 'viejo',
+        otra: 'x',
+        nombre_asistente: 'Jisa',
+        quienes_somos: 'Somos',
+        ejemplos: ['  Hola  ', '', '   ', 'Adios'],
+      },
+      2,
+    );
+
+    expect(cuerpo).toEqual({ esquema: 2, nombre_asistente: 'Jisa', quienes_somos: 'Somos', ejemplos: ['Hola', 'Adios'] });
+  });
+
+  it('omits fields without value', () => {
+    expect(cuerpoDe(campos, { nombre_asistente: 'Jisa' }, 2)).toEqual({ esquema: 2, nombre_asistente: 'Jisa' });
   });
 });
 
@@ -64,6 +111,16 @@ describe('erroresDe', () => {
       nombre_asistente: 'Es obligatorio.',
       instrucciones: 'Máximo 4000 caracteres.',
     });
+  });
+
+  it('flags list items too long and too many items, but not too few', () => {
+    const lista = camposDe(AGENTE_2);
+    const base = { esquema: 2, nombre_asistente: 'Jisa' };
+
+    expect(erroresDe(lista, { ...base, ejemplos: ['x'.repeat(601)] })).toHaveProperty('ejemplos');
+    expect(erroresDe(lista, { ...base, ejemplos: ['a', 'b', 'c', 'd', 'e', 'f'] })).toHaveProperty('ejemplos');
+    expect(erroresDe(lista, { ...base, ejemplos: ['a', 'b'] })).toEqual({});
+    expect(erroresDe(lista, base)).toEqual({});
   });
 
   it('has no errors for valid content', () => {

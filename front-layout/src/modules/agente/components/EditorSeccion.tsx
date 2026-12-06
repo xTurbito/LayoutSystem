@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { GitMerge, Rocket, RotateCcw, Save, Trash2, TriangleAlert } from 'lucide-react';
 import Button from '../../../components/ui/Button';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
-import { camposDe, erroresDe, hayCambios } from '../esquema';
+import { camposDe, cuerpoDe, erroresDe, hayCambios } from '../esquema';
+import { mensajeDe } from '../errores';
 import { formatoFechaHora } from '../formato';
 import {
   useDescartarSeccion,
@@ -110,7 +111,7 @@ export default function EditorSeccion({ definicion, estado, ultimaVersion, canEd
         onSubmit={(e) => {
           e.preventDefault();
           if (!sinGuardar || hayErrores) return;
-          guardar.mutate({ seccion: estado.nombre, contenido: valores, revision: estado.revision });
+          guardar.mutate({ seccion: estado.nombre, contenido: cuerpoDe(campos, valores, definicion.esquema), revision: estado.revision });
         }}
       >
         {campos.map((campo) => (
@@ -163,14 +164,18 @@ export default function EditorSeccion({ definicion, estado, ultimaVersion, canEd
 
       <PublicarDialog
         open={publicando}
-        onClose={() => setPublicando(false)}
+        onClose={() => {
+          setPublicando(false);
+          publicar.reset();
+        }}
+        error={publicar.isError ? mensajeDe(publicar.error, 'No se pudo publicar. Revisa el historial antes de volver a intentar.') : null}
         tituloSeccion={definicion.titulo}
         siguiente={(ultimaVersion ?? 0) + 1}
         isLoading={publicar.isPending}
         onPublicar={(nota) =>
           publicar.mutate(
             { seccion: estado.nombre, revision: estado.revision, nota },
-            { onSettled: () => setPublicando(false) },
+            { onSuccess: () => setPublicando(false) },
           )
         }
       />

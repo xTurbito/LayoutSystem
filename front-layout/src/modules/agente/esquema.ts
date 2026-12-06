@@ -1,6 +1,6 @@
 // El agente describe cada sección con un JSON Schema (Pydantic model_json_schema()).
 // Aquí se convierte en campos de formulario: es el editor genérico de RESPALDO del contrato.
-// Lo que no sabe pintar (listas, objetos anidados) se edita como JSON crudo.
+// Las listas de texto tienen su editor; lo que no sabe pintar (objetos anidados) se edita como JSON crudo.
 
 export interface JsonSchema {
   type?: string;
@@ -17,11 +17,15 @@ export interface JsonSchema {
   minimum?: number;
   maximum?: number;
   items?: JsonSchema;
+  maxItems?: number;
+  minItems?: number;
+  /** Mínimo de elementos que el agente exige solo al publicar (un borrador puede tener menos). */
+  'x-minimo-al-publicar'?: number;
   additionalProperties?: boolean | JsonSchema;
   default?: unknown;
 }
 
-export type TipoCampo = 'texto' | 'textoLargo' | 'entero' | 'numero' | 'booleano' | 'opciones' | 'json';
+export type TipoCampo = 'texto' | 'textoLargo' | 'entero' | 'numero' | 'booleano' | 'opciones' | 'lista' | 'json';
 
 export interface Campo {
   nombre: string;
@@ -34,6 +38,10 @@ export interface Campo {
   minimo?: number;
   maximo?: number;
   opciones?: string[];
+  /** Solo listas de texto. */
+  maximoItems?: number;
+  maxLengthItem?: number;
+  minimoAlPublicar?: number;
 }
 
 /** Textos con tope mayor a este se editan en un textarea. */
@@ -67,6 +75,8 @@ function tipoDe(schema: JsonSchema): TipoCampo {
       return 'numero';
     case 'boolean':
       return 'booleano';
+    case 'array':
+      return 'lista';
     default:
       return 'json';
   }
@@ -90,6 +100,9 @@ export function camposDe(schema: JsonSchema): Campo[] {
         minimo: prop.minimum,
         maximo: prop.maximum,
         opciones: tipo === 'opciones' ? prop.enum?.map(String) : undefined,
+        maximoItems: tipo === 'lista' ? prop.maxItems : undefined,
+        maxLengthItem: tipo === 'lista' ? prop.items?.maxLength : undefined,
+        minimoAlPublicar: tipo === 'lista' ? prop['x-minimo-al-publicar'] : undefined,
       };
     });
 }
@@ -107,6 +120,16 @@ export function erroresDe(campos: Campo[], contenido: Record<string, unknown>): 
       if (campo.requerido) errores[campo.nombre] = 'Es obligatorio.';
       continue;
     }
+    if (campo.tipo === 'lista' && Array.isArray(valor)) {
+      if (campo.maximoItems !== undefined && valor.length > campo.maximoItems)
+        errores[campo.nombre] = `Máximo ${campo.maximoItems} elementos.`;
+      else if (
+        campo.maxLengthItem !== undefined &&
+        valor.some((item) => typeof item === 'string' && item.length > campo.maxLengthItem!)
+      )
+        errores[campo.nombre] = `Cada elemento admite máximo ${campo.maxLengthItem} caracteres.`;
+      continue;
+    }
     if (typeof valor === 'string') {
       if (campo.minLength !== undefined && valor.length < campo.minLength)
         errores[campo.nombre] = `Mínimo ${campo.minLength} caracteres.`;
@@ -119,6 +142,23 @@ export function erroresDe(campos: Campo[], contenido: Record<string, unknown>): 
     }
   }
   return errores;
+}
+
+/**
+ * Cuerpo que se guarda: solo claves del esquema (nunca arrastra claves viejas del borrador),
+ * con el número de esquema vigente. En las listas se recortan los textos y se quitan los vacíos.
+ */
+export function cuerpoDe(campos: Campo[], valores: Record<string, unknown>, esquema: number): Record<string, unknown> {
+  const cuerpo: Record<string, unknown> = { [CAMPO_ESQUEMA]: esquema };
+  for (const campo of campos) {
+    const valor = valores[campo.nombre];
+    if (valor === undefined) continue;
+    cuerpo[campo.nombre] =
+      campo.tipo === 'lista' && Array.isArray(valor)
+        ? valor.map((item) => (typeof item === 'string' ? item.trim() : item)).filter((item) => item !== '')
+        : valor;
+  }
+  return cuerpo;
 }
 
 function canonico(valor: unknown): unknown {

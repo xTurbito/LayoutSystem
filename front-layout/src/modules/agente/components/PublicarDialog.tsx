@@ -10,6 +10,8 @@ interface PublicarDialogProps {
   onClose: () => void;
   onPublicar: (nota: string | null) => void;
   isLoading: boolean;
+  /** Mensaje del agente si publicar falló: el diálogo sigue abierto para leerlo. */
+  error?: string | null;
   tituloSeccion: string;
   /** Número de la versión que se va a crear. */
   siguiente: number;
@@ -17,7 +19,7 @@ interface PublicarDialogProps {
 
 // El formulario solo existe mientras el diálogo está abierto: la nota arranca vacía cada vez
 // sin sincronizarla con un efecto.
-function FormularioPublicar({ onClose, onPublicar, isLoading, siguiente }: Omit<PublicarDialogProps, 'open' | 'tituloSeccion'>) {
+function FormularioPublicar({ onClose, onPublicar, isLoading, siguiente, error }: Omit<PublicarDialogProps, 'open' | 'tituloSeccion'>) {
   const [nota, setNota] = useState('');
 
   return (
@@ -35,6 +37,11 @@ function FormularioPublicar({ onClose, onPublicar, isLoading, siguiente }: Omit<
           Queda en el historial. Si algo sale mal, puedes volver a una versión anterior desde ahí.
         </p>
       </div>
+      {error && (
+        <p role="alert" className="rounded-lg border border-error/40 bg-error/10 p-3 text-sm font-semibold text-error">
+          {error}
+        </p>
+      )}
       <div className="flex justify-end gap-2 pt-2">
         <Button type="button" variant="secondary" label="Cancelar" onClick={onClose} disabled={isLoading} />
         <Button

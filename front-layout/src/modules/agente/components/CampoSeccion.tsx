@@ -4,6 +4,7 @@ import Select from '../../../components/ui/Select';
 import Switch from '../../../components/ui/Switch';
 import Textarea from '../../../components/ui/Textarea';
 import type { Campo } from '../esquema';
+import ListaSeccion from './ListaSeccion';
 
 interface CampoSeccionProps {
   campo: Campo;
@@ -118,6 +119,8 @@ export default function CampoSeccion(props: CampoSeccionProps) {
           ))}
         </Select>
       );
+    case 'lista':
+      return <ListaSeccion campo={campo} valor={valor} error={error} disabled={disabled} onChange={onChange} />;
     default:
       return <CampoJson {...props} />;
   }
