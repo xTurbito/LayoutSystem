@@ -69,7 +69,7 @@ export default function CampoSeccion(props: CampoSeccionProps) {
       };
       return (
         <div className="flex flex-col gap-1">
-          {campo.tipo === 'textoLargo' ? <Textarea rows={10} {...comun} /> : <Input {...comun} />}
+          {campo.tipo === 'textoLargo' ? <Textarea rows={6} autoAjustar {...comun} /> : <Input {...comun} />}
           <div className="flex items-start justify-between gap-3">
             <p className="text-xs text-secondary">{campo.descripcion}</p>
             {campo.maxLength !== undefined && <Contador valor={texto} maximo={campo.maxLength} />}

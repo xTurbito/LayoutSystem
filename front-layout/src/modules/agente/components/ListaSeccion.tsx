@@ -42,10 +42,7 @@ export default function ListaSeccion({ campo, valor, error, disabled, onChange }
                 <Textarea
                   name={`${campo.nombre}-${i}`}
                   aria-label={`${etiqueta} ${i + 1}`}
-                  // Crece con el texto (hasta 600 caracteres) para leerlo sin scroll; rows es el respaldo
-                  // en navegadores sin field-sizing.
-                  rows={4}
-                  className="field-sizing-content min-h-24 max-h-96"
+                  autoAjustar
                   maxLength={campo.maxLengthItem}
                   value={item}
                   disabled={disabled}
