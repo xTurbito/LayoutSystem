@@ -105,6 +105,17 @@
     text-rendering: optimizeLegibility;
   }
   button { background: none; font: inherit; touch-action: manipulation; }
+  /* Tailwind 4 dejo de poner la manito a los botones: todo lo clickeable la recupera aqui. */
+  button:not(:disabled),
+  [role=button]:not([aria-disabled=true]),
+  [role=tab],
+  select:not(:disabled),
+  summary,
+  label[for],
+  input[type=checkbox]:not(:disabled),
+  input[type=radio]:not(:disabled) {
+    cursor: pointer;
+  }
   input, select, textarea { font: inherit; color-scheme: inherit; }
   select, option { background-color: var(--color-surface); color: var(--color-text); }
   ::selection { background: color-mix(in srgb, var(--color-primary) 18%, transparent); }
