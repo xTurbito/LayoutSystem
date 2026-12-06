@@ -6,6 +6,8 @@ export const ModuleAction = {
   Edit: 4,
   Delete: 8,
   Export: 16,
+  // Publicar y revertir (módulo Agente). El backend lo manda como "Publish".
+  Publish: 32,
 } as const;
 
 export type ModuleActionValue = typeof ModuleAction[keyof typeof ModuleAction];

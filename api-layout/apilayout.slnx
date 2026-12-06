@@ -4,5 +4,6 @@
     <Project Path="src/apilayout.Application/apilayout.Application.csproj" />
     <Project Path="src/apilayout.Domain/apilayout.Domain.csproj" />
     <Project Path="src/apilayout.Infrastructure/apilayout.Infrastructure.csproj" />
+    <Project Path="src/apilayout.Tests/apilayout.Tests.csproj" />
   </Folder>
 </Solution>

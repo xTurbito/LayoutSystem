@@ -11,6 +11,7 @@ const DashboardPage = lazy(() => import('../modules/dashboard/pages/DashboardPag
 const UserList = lazy(() => import('../modules/users/pages/UserList'));
 const RoleList = lazy(() => import('../modules/roles/pages/RoleList'));
 const RoleActivities = lazy(() => import('../modules/roles/pages/RoleActivities'));
+const AgentePage = lazy(() => import('../modules/agente/pages/AgentePage'));
 const ProfilePage = lazy(() => import('../modules/profile/pages/ProfilePage'));
 
 // Layout raíz: provee AuthContext a todo el árbol de rutas
@@ -74,6 +75,7 @@ export const router = createBrowserRouter([
                   { path: 'usuarios', element: <Suspense fallback={<PageLoader />}><UserList /></Suspense> },
                   { path: 'roles', element: <Suspense fallback={<PageLoader />}><RoleList /></Suspense> },
                   { path: 'roles/:id', element: <Suspense fallback={<PageLoader />}><RoleActivities /></Suspense> },
+                  { path: 'agente', element: <Suspense fallback={<PageLoader />}><AgentePage /></Suspense> },
                   { path: 'perfil', element: <Suspense fallback={<PageLoader />}><ProfilePage /></Suspense> }
                 ],
               },

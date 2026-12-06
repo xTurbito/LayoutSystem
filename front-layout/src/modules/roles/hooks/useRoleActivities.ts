@@ -17,6 +17,7 @@ const ACTIVITY_DEFS: ActivityDef[] = [
   { id: 'edit',   key: 'edit',   name: 'Editar'   },
   { id: 'delete', key: 'delete', name: 'Eliminar' },
   { id: 'export', key: 'export', name: 'Exportar' },
+  { id: 'publish', key: 'publish', name: 'Publicar' },
 ];
 
 const ACTION_BIT: Record<string, ModuleActionValue> = {
@@ -25,6 +26,7 @@ const ACTION_BIT: Record<string, ModuleActionValue> = {
   edit:   ModuleAction.Edit,
   delete: ModuleAction.Delete,
   export: ModuleAction.Export,
+  publish: ModuleAction.Publish,
 };
 
 export function useRoleActivities(roleId: string) {

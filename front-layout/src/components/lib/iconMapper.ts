@@ -21,12 +21,15 @@ import {
   Tag,
   Map,
   HelpCircle,
+  Bot,
 } from 'lucide-react';
 
 const iconMap: Record<string, LucideIcon> = {
   users: Users,
   user: Users,
   shield: Shield,
+  bot: Bot,
+  agente: Bot,
   roles: Shield,
   settings: Settings,
   config: Settings,

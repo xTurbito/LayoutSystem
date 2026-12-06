@@ -18,5 +18,6 @@ export function useModulePermissions(route: string) {
     canEdit:   mod ? hasAction(mod.actions, ModuleAction.Edit)   : false,
     canDelete: mod ? hasAction(mod.actions, ModuleAction.Delete) : false,
     canExport: mod ? hasAction(mod.actions, ModuleAction.Export) : false,
+    canPublish: mod ? hasAction(mod.actions, ModuleAction.Publish) : false,
   };
 }
