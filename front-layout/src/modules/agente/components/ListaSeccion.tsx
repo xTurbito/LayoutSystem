@@ -26,6 +26,8 @@ export default function ListaSeccion({ campo, valor, error, disabled, onChange }
   const items = Array.isArray(valor) ? valor.map((item) => (typeof item === 'string' ? item : '')) : [];
   const lleno = campo.maximoItems !== undefined && items.length >= campo.maximoItems;
   const minimo = campo.minimoAlPublicar;
+  const etiqueta = campo.etiquetaItem ?? 'Elemento';
+  const etiquetaMin = etiqueta.toLowerCase();
   // Las filas vacías no se guardan: no cuentan para el mínimo.
   const validos = items.filter((item) => item.trim() !== '').length;
 
@@ -39,7 +41,7 @@ export default function ListaSeccion({ campo, valor, error, disabled, onChange }
               <div className="min-w-0 flex-1">
                 <Textarea
                   name={`${campo.nombre}-${i}`}
-                  aria-label={`Ejemplo ${i + 1}`}
+                  aria-label={`${etiqueta} ${i + 1}`}
                   rows={2}
                   maxLength={campo.maxLengthItem}
                   value={item}
@@ -52,7 +54,7 @@ export default function ListaSeccion({ campo, valor, error, disabled, onChange }
                 variant="ghost"
                 label=""
                 icon={Trash2}
-                aria-label={`Quitar ejemplo ${i + 1}`}
+                aria-label={`Quitar ${etiquetaMin} ${i + 1}`}
                 disabled={disabled}
                 onClick={() => onChange(items.filter((_, j) => j !== i))}
               />
@@ -68,7 +70,7 @@ export default function ListaSeccion({ campo, valor, error, disabled, onChange }
           <Button
             type="button"
             variant="secondary"
-            label="Agregar ejemplo"
+            label={`Agregar ${etiquetaMin}`}
             icon={Plus}
             disabled={disabled || lleno}
             onClick={() => onChange([...items, ''])}

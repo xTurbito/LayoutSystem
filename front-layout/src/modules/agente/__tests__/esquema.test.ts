@@ -69,6 +69,35 @@ describe('camposDe', () => {
     expect(campo).toMatchObject({ tipo: 'lista', maximoItems: 5, maxLengthItem: 600, minimoAlPublicar: 3 });
   });
 
+  it('keeps raw JSON for arrays whose items are not strings', () => {
+    const campos = camposDe({
+      type: 'object',
+      properties: {
+        objetos: { type: 'array', items: { type: 'object' } },
+        referencia: { type: 'array', items: { $ref: '#/$defs/Par' } },
+        sinItems: { type: 'array' },
+        textos: { type: 'array', items: { $ref: '#/$defs/Txt' } },
+      },
+      $defs: { Par: { type: 'object', properties: { a: { type: 'string' } } }, Txt: { type: 'string', maxLength: 10 } },
+    });
+
+    expect(campos.map((c) => c.tipo)).toEqual(['json', 'json', 'json', 'lista']);
+    expect(campos[3]).toMatchObject({ maxLengthItem: 10 });
+  });
+
+  it('exposes the item label from x-etiqueta-item with a generic default', () => {
+    const campos = camposDe({
+      type: 'object',
+      properties: {
+        con: { type: 'array', items: { type: 'string' }, 'x-etiqueta-item': 'Ejemplo' },
+        sin: { type: 'array', items: { type: 'string' } },
+      },
+    });
+
+    expect(campos[0]).toMatchObject({ tipo: 'lista', etiquetaItem: 'Ejemplo' });
+    expect(campos[1]).toMatchObject({ tipo: 'lista', etiquetaItem: 'Elemento' });
+  });
+
   it('keeps raw JSON for other unknown types', () => {
     const campos = camposDe({ type: 'object', properties: { extra: { type: 'object' } } });
 
@@ -121,6 +150,37 @@ describe('erroresDe', () => {
     expect(erroresDe(lista, { ...base, ejemplos: ['a', 'b', 'c', 'd', 'e', 'f'] })).toHaveProperty('ejemplos');
     expect(erroresDe(lista, { ...base, ejemplos: ['a', 'b'] })).toEqual({});
     expect(erroresDe(lista, base)).toEqual({});
+  });
+
+  it('validates lists on the normalized rows (trimmed, blanks dropped)', () => {
+    const lista = camposDe(AGENTE_2);
+    const base = { esquema: 2, nombre_asistente: 'Jisa' };
+    const padded = `  ${'x'.repeat(600)}  `;
+
+    expect(erroresDe(lista, { ...base, ejemplos: [padded] })).toEqual({});
+    expect(erroresDe(lista, { ...base, ejemplos: [` ${'x'.repeat(601)} `] })).toHaveProperty('ejemplos');
+    expect(erroresDe(lista, { ...base, ejemplos: ['a', 'b', 'c', 'd', 'e', '', '  '] })).toEqual({});
+  });
+
+  it('flags a required list with only blank rows', () => {
+    const lista = camposDe({
+      type: 'object',
+      properties: { items: { type: 'array', items: { type: 'string' } } },
+      required: ['items'],
+    });
+
+    expect(erroresDe(lista, { items: ['', '  '] })).toEqual({ items: 'Es obligatorio.' });
+    expect(erroresDe(lista, { items: [' a '] })).toEqual({});
+  });
+
+  it('agrees with cuerpoDe on the normalized rows', () => {
+    const lista = camposDe(AGENTE_2);
+    const filas = ['  a ', '', ' b', '   ', 'c', 'd', 'e', 'f'];
+    const enviado = cuerpoDe(lista, { ejemplos: filas }, 2).ejemplos as string[];
+
+    expect(enviado).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
+    expect(erroresDe(lista, { nombre_asistente: 'J', ejemplos: filas })).toHaveProperty('ejemplos');
+    expect(erroresDe(lista, { nombre_asistente: 'J', ejemplos: enviado.slice(0, 5) })).toEqual({});
   });
 
   it('has no errors for valid content', () => {
