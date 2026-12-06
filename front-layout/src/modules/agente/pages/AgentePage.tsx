@@ -73,7 +73,7 @@ export default function AgentePage() {
         </p>
       </header>
 
-      <nav role="tablist" aria-label="Secciones del agente" className="flex gap-1 overflow-x-auto border-b border-border">
+      <nav role="tablist" aria-label="Secciones del agente" className="flex flex-wrap gap-1 border-b border-border">
         {pestanas.map((p) => (
           <button
             key={p.id}
